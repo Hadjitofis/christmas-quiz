@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Christmas quiz</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: 1fr 1fr;
+    background: #fff3b0; color: #540b0e; font: 17px/1.5 'Noto Sans', system-ui, sans-serif; }
+  .scene { background: #335c67; display: grid; place-items: center; align-content: center; gap: 14px; padding: 24px; color: #fff3b0; }
+  .scene svg { width: min(380px, 80%); max-height: 72vh; }
+  .count { margin: 0; font-weight: 600; text-align: center; }
+  main { display: grid; place-items: center; padding: 40px 32px; border-left: 10px solid #9e2a2b; }
+  main > * { width: min(440px, 100%); }
+  h1 { margin: 0 0 24px; font-size: clamp(25px, 3vw, 36px); line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
+  .step { margin: 0 0 10px; color: #335c67; font-weight: 600; }
+  input { width: 100%; padding: 13px 14px; font: inherit; color: inherit; background: #fffbe3; border: 2px solid #335c67; border-radius: 0; }
+  input[aria-invalid] { border-color: #9e2a2b; }
+  :focus-visible { outline: 3px solid #e09f3e; outline-offset: 2px; }
+  .hint { margin: 10px 0 0; font-size: 15px; color: #335c67; }
+  .status { min-height: 26px; margin: 8px 0; font-size: 15px; font-weight: 600; color: #9e2a2b; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+  button { padding: 12px 22px; min-height: 48px; font: inherit; font-weight: 600; cursor: pointer; border: 2px solid #540b0e; background: #540b0e; color: #fff3b0; }
+  button.quiet { background: transparent; color: #540b0e; }
+  button:disabled { opacity: .6; cursor: default; }
+  .ball { fill: #284952; stroke: #fff3b0; stroke-width: 2; transition: fill .6s; }
+  .ball.on { fill: var(--c); }
+  #star { fill: #284952; stroke: #fff3b0; stroke-width: 2; transition: fill .8s; }
+  #star.on { fill: #e09f3e; }
+  #letter { background: #fffbe3; border: 3px solid #9e2a2b; padding: 32px 28px; }
+  #letter dl { margin: 0 0 20px; }
+  #letter dt { color: #335c67; font-size: 15px; }
+  #letter dd { margin: 0 0 12px; font-size: 21px; font-weight: 600; }
+  #letter p { white-space: pre-line; margin: 0 0 24px; }
+  @media (prefers-reduced-motion: no-preference) {
+    #letter.open { animation: rise .7s ease-out; }
+    @keyframes rise { from { opacity: 0; transform: translateY(40px); } }
+  }
+  @media (max-width: 760px) {
+    body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .scene { padding: 16px; gap: 6px; }
+    .scene svg { height: 30vh; width: auto; }
+    main { border-left: 0; border-top: 8px solid #9e2a2b; padding: 26px 22px; place-items: start center; }
+  }
+</style>
+</head>
+<body>
+<div class="scene">
+  <svg viewBox="0 0 300 370" aria-hidden="true">
+    <rect x="132" y="310" width="36" height="46" fill="#540b0e"/>
+    <path d="M150 40 215 135H185L245 225H205L275 318H25L95 225H55L115 135H85Z" fill="#fff3b0" opacity=".2"/>
+    <path d="M150 40 215 135H185L245 225H205L275 318H25L95 225H55L115 135H85Z" fill="none" stroke="#fff3b0" stroke-width="3" stroke-linejoin="round"/>
+    <path id="star" d="M150 8l8 18 20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2z"/>
+    <g id="balls"></g>
+  </svg>
+  <p class="count" id="count"></p>
+</div>
+<main>
+  <form id="quiz" autocomplete="off">
+    <p class="step" id="step"></p>
+    <h1><label for="answer" id="question"></label></h1>
+    <input id="answer" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="hint status">
+    <p class="hint" id="hint"></p>
+    <p class="status" id="status" role="status"></p>
+    <div class="row"><button id="go">Answer</button><button type="button" class="quiet" id="skip">Skip for now</button></div>
+  </form>
+  <section id="letter" tabindex="-1" hidden>
+    <h1 id="title"></h1>
+    <dl><dt>Where</dt><dd id="where"></dd><dt>When</dt><dd id="when"></dd></dl>
+    <p id="message"></p>
+    <button type="button" class="quiet" id="more">Answer the rest</button>
+  </section>
+</main>
+<script>
+const D = {"id":"Ijg1Q4ga","iter":300000,"needed":7,"questions":[{"q":"Which store was full that eventually led to us falling in love?","hint":"Also a popular Greek rapper","salt":"G4DIKOFpCGrgO86/Xc6NgQ==","boxes":["rDA8zjAN4xnqCXjC977xCMI3gSsv2WDhFEPE5/MOTPW9hs+fXeeMN5+2wAg9/g2q0kKyiM/uFL2RV0E9","J9B4TPK2/V4+W+O/qPW9RYQ8UNcwy2eF0nR86FKQQlT/bfJX0NlskdLZUvHUCHRE+r1hHNnOcFONeaHW","tNmNGc0uedG/GTSlyEUTD19ORvObbus9C5xr330UPnM13Y10UAD0SFnfRly8KeSQOAHOPz2FEHJApbvb","ZMTtUqw6ABl5k1qcu1iVKAnRxNXHOk/3pCxl5sBvMxU4ES57byzz2LPWqHgaSrEj6XeWukQhmfFiGmXO","tH5XGZGrXzJZsnc+z48bj+fbm9nq6p27kP/O4bClmV8eXdux+uv2XrPOBy/axGq0YhUcrOEjeLZhG3Sn","Vk/JHYwPPefe3KkWIAvCqmHRuc+CuxnQ8piTtH7wztINgSjbcJN2X0uRrrYzUHTh1gl7JmY+lZu06ahU","QmuxGg/1i80W2Ak1BErQaMhETYu5R92YfF8lbpAbgp72EaHSa4XB68LyxYVDJU3Shtiw8pNUqzoUuZDS"]},{"q":"What was I eating in the picture you snapped at Christmas time in that tavern in Limassol?","hint":"Ewwww","salt":"VYa9AsnaRcGeDkX+2YzWgA==","boxes":["t+MRY3azSrbKVkIC0FWc2gtTV+ZzeRiPESrxERcxeBwqU2bMzv5dPya4VDKgBFPBV4Lc8JNYuVptk8NO","ZpeXZPG3lXFE2jIzkAo1X1eP/v8QXNmw8KkmqcbEw877DL6JQHF2s3iCL70Bk8aY0XO8XVhK6suk7Klx","QCDzF92+c3ZQQ0aI13wMUnn5gfaK2wkfJJDGTRmn8yOep0trGw0BT2A0/UuKlYP+Kftf95zk+sDkEkRO","gBhwyvUTI2YhdpU0npZ7Evz8q+UxAB5bSd5rVpaZjW5W17oLGYIVFSHasNkFyl4pYR9gtWr4Mq72mPgf","+uePTwBub3Xsyv3igWXTBwohSgRVVHQWDufpIuH86uPMEJBY0nfkwX9gcfxo4cro7Q0Snqoj4sjHwLtL","QHaZJpPy0OxHriEbrgzkue+2for8P+1CSTH41zpFVj594qT3icJLqShTxv4+PAvupl45ngfPZmeLeuSD","fUPkZZQSrpbAoM9G3jqzdVGwZF7hUWIn3NUezA4e7j16Fe5qdlSm5V/xLW0J2hmX9y6yWDAngIvLauAI","f97xDYcMjuRi7SyTJ4ClYjfOkzxE+2VFSLqCXqJqGwOA/n1LrTY8z6aGOVOaLbROA8yv4Z8+0n5my2Z3","5MGm2vcNalwq0iKtZcUIUe6tldnxhQ+89xmsT5dBPzJttq5zA6ZpDX0rcN7kWm+07rO8PrVJsWRM1THP"]},{"q":"Destination of our first trip?","hint":"","salt":"OI4pudYxfy1IAclNYNg3zQ==","boxes":["oJm5POVVQAlfxHtA8xB2LWro+HCljvE66ZEaT3TmGVDEu7BhVviehU5luMZrizYgnxjxQZkPZG0LB6fE","BFj+kvOwvQT6VzPyViQ9VMwTMb+a3WnYIz9xr9amgWKMwss5Rd+fODQvjx+leNmI8AS6ubNE3v3z8h47","s3PpXEuhbMXrlkzUNSk3I3fg1P8CVjvN9wm7/WPNpDO721F8YlsMbvwybJVb+qi87LOCGnb0xyzNG1lA"]},{"q":"What was the place we were supposed to give our first kiss in Dublin?","hint":"Structure","salt":"yaq8gFm2pgMDwGekvlbKmg==","boxes":["XMCeoeZDVE+OZ6cq9QbbZLj2z1XxL6oYJOZLSBfnT+ME/S+40HMXGHMptc5dOu+X+Rh/6p9se11l9Qmp","Z2Rurcj7MvWSa1GcV4TMqTxDdv7Cfit8k2BiUXrt+f4TI7WQDVBX5jNNTrRLL1z/L6ELJbCkwpl1nx/f","nM5Wft8UM0l1IwG2xU348wlil1g1j3IHRBOiyNTT61R1m5EKA/ncAQP2v6Iaji1t7hnffkyifE55Png6"]},{"q":"What day was it?","hint":"Sad, bad day","salt":"PQLKVSmmdZTzyu5QTIwryA==","boxes":["kDTAV2ARcOyMJ2ZDMUR0AVDvCrq4Gy/vlCdib8X9LC9fMJcpi7ar5mi84OW0dgjonqM4SkfQ+w5kkLk7","QTtR4xqqoF/cv2LFuTnkGsYEQKT3g2cMeeKO8XR7NYndIPo0oZfshj6XCJ2NZmYwhKV9Vl2hpz5YKfJD","VUavxr+Svwt9SgYOlNorW3K3l/efy2OPf39z6WAKZ2U9jNjd6XT2tUkoAB4Q897llyW97sVzalLNN03y","GGWIH2XWqrGlKgbknKDjEFD2iLlRvSSoSNhSieljTSb28FcqfzGagJ9cy8QZJYZ9SF7HOzzLknnkCWI7"]},{"q":"Where were we when you put all your trust in me even though I didn't have a clear plan?","hint":"Our last trip, you were sleeping on the way back","salt":"l0uLNbXnA48E8Z0Hl2cWKA==","boxes":["GNJ13UwLbBq8hDYtp4RU04Ql3zXd32bH8dRfaS7n7DLE1++yHzJDcycbXG1GmPwhuzNHFEz5U3SV3V1t","n0BLofk16r/4FxFzYc4EVKRb9w5RSeCHITdV14EabOE8e0rbUHiysxcqji/D+Q0BpNGMTKf1g9J14kKp","a+KyuihIWyZpyhQ30gYFQCa1UHWrudV5q7alLmiwxZcF3dUoaA26sEZlem0uCt0T4sEz3OPCNSwEfYVu","beSfVZEH6KMwGNEKeFEelTWJ7Siwbtn3pOYiQSn1Dzn1ibM5jNhtoPfy+TyjAxDNTcIUPr1eyavntxQJ","+IL+tg8/Kq6WkC8YrlVfz15+vRNwSgpgw6r96fKppNHQxZqkrKpS16TcunAm7zaGXz0M/BUCvcMQzi2D","aTupFgU/ZHf2J0vyRtCYndZ8brWAk/jMMeIDzIiqCqOBsKG25chSomIUk7981+Gup6J1YpVVTywMjO2G","FauypKaelJr7PBIDQQvX/LKx00h0IR2PYHzBFkJCEfr7bQS1rpUN59LSAzagKmrfK8nsPvuydHHoZPAj"]},{"q":"Poso sagapw?","hint":"Greeklish, 8","salt":"4fuFspHsX/URyvjGK1077g==","boxes":["8rFzAsyv76DGDLI2CG2zLE0+YU1VcOGFkFqpQ2BpsJodIyUu5eLtTZhe3S5DyZY6JD4OV7oEJYg/TD1G","KJKcRP6inW5OPEHMO660R3jvDkEFwhWJM2885YMegi65AQTOMLGIpbAgZteOBj+id3HNl0moBMTvLGRa","IMghwqnH5+xvy83XkBIakwBchbfYyyDcy+CvF+8Kz053P0rGE+IWgg7AsLM9YahVKJMEDcm8MX+/qIao","R2olv8A2ACTEK8O3/2dL7XUOZp5baUDmKDV6EfxrdHTqNsoEGuwJkaRRZdRIzDMuYaA/eCFGZvFtPDRC","Rq56sqD2SkdPrynJEVdyJFlQUcmZ7Vwqdl6MkDMvIVnvhF2tNyq+uH8M3iN0PPmRClU0Fn64fIz0EBU7","/iK2qTfTxUgJtbLJ+zE5/5ZPv4e49zr4vobiW5SSVgcSisn77Pva7u3TzAlWxMxxmadTP+Em9XwmBawq","314qZsXXmKvjGatW7Dr+6OWOjU3gT1XKVEiQEm+3cTV6M+5I7GMWWMrSsuLquvMnhXGYDAnxx68/B5Uu","Sx8+FpuGo2hum/eyxuZrZ/vTjCrMo7qybK7yW7awFUNy+RF1HVB7E2qdl3iU60wgrZ5kvgD0w7r2b7A8"]}],"locks":{"0,1,2,3,4,5,6":"0Y1TIEJni7CyPQzZGEysCl5IMu4bYE37521+cBr/c3SBR9RhgCeoWiuZ4cRpz8H679cvJfqQhcyVj4Ki"},"letter":"N7tX6JmFpMXIJMN/cNkZPED9XU2HNOceaKtRg/9fSLKpJ1OubuVWgKREDyyc7cz1mPSuDmGc9Dn5REXo4x9CKAaQ8xT/UshuX8PjYiCOfYFi3dIqOwDZxo8UZ6+fabWBb+zS75dGbWwfsFvqR7PneKXsPywdvZiyO4S1WlttrP5LWJP1POnDTMF/gbnmCP4Pb+Wh"};
+function normalize(s) {
+  return s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').trim()
+    .replace(/^((the|a|an|in|on|at)\s+)+/, '')
+    .replace(/[^\p{L}\p{N}∞]/gu, '');
+}
+const $ = (id) => document.getElementById(id);
+const bytes = (s) => Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0));
+const text = (b) => btoa(String.fromCharCode(...new Uint8Array(b)));
+async function unseal(raw, box) {
+  const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  const b = bytes(box);
+  return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12));
+}
+
+const KEY = 'christmas-quiz:' + D.id;
+let solved = {};
+try { solved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(solved)); } catch {} };
+const total = D.questions.length;
+const done = () => Object.keys(solved).length;
+let at = 0;
+
+const spots = [[150, 112], [122, 178], [178, 186], [92, 270], [150, 246], [208, 270], [150, 296]];
+const colours = ['#e09f3e', '#9e2a2b', '#fff3b0'];
+D.questions.forEach((_, i) => {
+  const [x, y] = spots[i] || [50 + ((i - 7) * 40) % 200, 308];
+  const ball = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  ball.setAttribute('cx', x); ball.setAttribute('cy', y); ball.setAttribute('r', 12);
+  ball.setAttribute('class', 'ball'); ball.style.setProperty('--c', colours[i % 3]);
+  $('balls').append(ball);
+});
+
+function paint() {
+  [...$('balls').children].forEach((b, i) => b.classList.toggle('on', i in solved));
+  $('star').classList.toggle('on', done() >= D.needed);
+  const left = D.needed - done();
+  $('count').textContent = left > 0 ? `${left} more to open your surprise` : `${done()} of ${total} answered`;
+}
+function next(from) {
+  for (let k = 0; k < total; k++) { const i = (from + k) % total; if (!(i in solved)) return i; }
+  return -1;
+}
+function show(i, message = '') {
+  at = i;
+  const { q, hint } = D.questions[i];
+  $('step').textContent = `Question ${i + 1} of ${total}`;
+  $('question').textContent = q;
+  $('hint').textContent = hint ? 'Hint: ' + hint : '';
+  $('status').textContent = message;
+  $('answer').value = '';
+  $('answer').removeAttribute('aria-invalid');
+  $('skip').hidden = total - done() < 2;
+  $('letter').hidden = true; $('quiz').hidden = false;
+}
+async function openLetter() {
+  const set = Object.keys(solved).map(Number).sort((a, b) => a - b).slice(0, D.needed);
+  const joined = new Uint8Array(32 * set.length);
+  set.forEach((i, k) => joined.set(bytes(solved[i]), 32 * k));
+  const master = await unseal(await crypto.subtle.digest('SHA-256', joined), D.locks[set.join()]);
+  const letter = JSON.parse(new TextDecoder().decode(await unseal(master, D.letter)));
+  for (const k of ['title', 'where', 'when', 'message']) $(k).textContent = letter[k];
+  $('more').hidden = done() === total;
+  $('quiz').hidden = true; $('letter').hidden = false;
+  $('letter').classList.add('open'); $('letter').focus();
+}
+async function check(i, value) {
+  const { salt, boxes } = D.questions[i];
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(value), 'PBKDF2', false, ['deriveBits']);
+  const raw = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(salt), iterations: D.iter }, base, 256);
+  for (const box of boxes) { try { return text(await unseal(raw, box)); } catch {} }
+  return null;
+}
+$('quiz').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const value = normalize($('answer').value);
+  if (!value || $('go').disabled) return;
+  $('go').disabled = $('skip').disabled = true;
+  try {
+    const secret = await check(at, value);
+    if (!secret) {
+      $('status').textContent = 'Not quite. Try again.';
+      $('answer').setAttribute('aria-invalid', 'true');
+      $('answer').select();
+      return;
+    }
+    solved[at] = secret; save(); paint();
+    if (done() === D.needed || done() === total) await openLetter();
+    else { show(next(at), 'Correct! Here is the next one.'); $('answer').focus(); }
+  } catch (err) {
+    console.error(err);
+    $('status').textContent = 'Something went wrong. Reload the page and try again.';
+  } finally { $('go').disabled = $('skip').disabled = false; }
+});
+$('skip').addEventListener('click', () => { show(next(at + 1)); $('answer').focus(); });
+$('more').addEventListener('click', () => { show(next(0)); $('answer').focus(); });
+paint();
+if (done() >= D.needed) openLetter(); else show(next(0));
+</script>
+</body>
+</html>

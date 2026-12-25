@@ -1,0 +1,3 @@
+# Holds the answers and the invitation in plain text. Never commit it.
+quiz.private.json
+node_modules/
