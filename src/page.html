@@ -37,7 +37,7 @@
   #letter dl { display: flex; flex-wrap: wrap; gap: 8px 44px; margin: 0 0 12px; }
   #letter dt { color: #70432a; }
   #letter dd { margin: 0; font-size: 30px; }
-  #letter p { white-space: pre-line; margin: 0 0 14px; }
+  #letter p { white-space: pre-line; margin: 0 0 14px; font-size: 28px; }
   @media (max-width: 600px) {
     body { padding: 38vh 8px 12px; }
     main { padding: 16px 18px; }
@@ -122,7 +122,9 @@ async function openLetter() {
   set.forEach((i, k) => joined.set(bytes(solved[i]), 32 * k));
   const master = await unseal(await crypto.subtle.digest('SHA-256', joined), D.locks[set.join()]);
   const letter = JSON.parse(new TextDecoder().decode(await unseal(master, D.letter)));
-  for (const k of ['title', 'where', 'when', 'message']) $(k).textContent = letter[k];
+  for (const k of ['title', 'where', 'when', 'message']) $(k).textContent = letter[k] || '';
+  for (const k of ['where', 'when']) $(k).parentElement.hidden = !letter[k];
+  document.querySelector('#letter dl').hidden = !letter.where && !letter.when;
   $('more').hidden = done() === total;
   $('quiz').hidden = true; $('letter').hidden = false;
   $('letter').classList.add('open'); $('letter').focus();
