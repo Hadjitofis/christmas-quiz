@@ -50,7 +50,12 @@ for (const set of sets(quiz.needed)) {
 const letter = await seal(await aes(master), enc.encode(JSON.stringify(quiz.invitation)));
 
 const data = { id: b64(rand(6)), iter: ITER, needed: quiz.needed, questions, locks, letter };
+const src = (f) => new URL('src/' + f, import.meta.url);
+const font = (name) => 'data:font/woff2;base64,' + b64(readFileSync(src(`fonts/${name}-latin-400-normal.woff2`)));
 const html = readFileSync(new URL('src/page.html', import.meta.url), 'utf8')
+  .replace('/*FONT400*/', () => font('pixelify-sans'))
+  .replace('/*FONTVT*/', () => font('vt323'))
+  .replace('/*SCENE*/', () => readFileSync(src('scene.js'), 'utf8'))
   .replace('/*NORMALIZE*/', () => normalize.toString())
   .replace('/*DATA*/null', () => JSON.stringify(data).replace(/</g, '\\u003c'));
 writeFileSync(new URL('docs/index.html', import.meta.url), html);

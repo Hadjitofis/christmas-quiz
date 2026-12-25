@@ -6,74 +6,71 @@
 <meta name="robots" content="noindex">
 <title>Christmas quiz</title>
 <style>
+  @font-face { font-family: Pixelify; font-weight: 400; src: url(/*FONT400*/) format('woff2'); }
+  @font-face { font-family: VT; src: url(/*FONTVT*/) format('woff2'); }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: 1fr 1fr;
-    background: #fff3b0; color: #540b0e; font: 17px/1.5 'Noto Sans', system-ui, sans-serif; }
-  .scene { background: #335c67; display: grid; place-items: center; align-content: center; gap: 14px; padding: 24px; color: #fff3b0; }
-  .scene svg { width: min(380px, 80%); max-height: 72vh; }
-  .count { margin: 0; font-weight: 600; text-align: center; }
-  main { display: grid; place-items: center; padding: 40px 32px; border-left: 10px solid #9e2a2b; }
-  main > * { width: min(440px, 100%); }
-  h1 { margin: 0 0 24px; font-size: clamp(25px, 3vw, 36px); line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
-  .step { margin: 0 0 10px; color: #335c67; font-weight: 600; }
-  input { width: 100%; padding: 13px 14px; font: inherit; color: inherit; background: #fffbe3; border: 2px solid #335c67; border-radius: 0; }
-  input[aria-invalid] { border-color: #9e2a2b; }
-  :focus-visible { outline: 3px solid #e09f3e; outline-offset: 2px; }
-  .hint { margin: 10px 0 0; font-size: 15px; color: #335c67; }
-  .status { min-height: 26px; margin: 8px 0; font-size: 15px; font-weight: 600; color: #9e2a2b; }
-  .row { display: flex; flex-wrap: wrap; gap: 12px; }
-  button { padding: 12px 22px; min-height: 48px; font: inherit; font-weight: 600; cursor: pointer; border: 2px solid #540b0e; background: #540b0e; color: #fff3b0; }
-  button.quiet { background: transparent; color: #540b0e; }
-  button:disabled { opacity: .6; cursor: default; }
-  .ball { fill: #284952; stroke: #fff3b0; stroke-width: 2; transition: fill .6s; }
-  .ball.on { fill: var(--c); }
-  #star { fill: #284952; stroke: #fff3b0; stroke-width: 2; transition: fill .8s; }
-  #star.on { fill: #e09f3e; }
-  #letter { background: #fffbe3; border: 3px solid #9e2a2b; padding: 32px 28px; }
-  #letter dl { margin: 0 0 20px; }
-  #letter dt { color: #335c67; font-size: 15px; }
-  #letter dd { margin: 0 0 12px; font-size: 21px; font-weight: 600; }
-  #letter p { white-space: pre-line; margin: 0 0 24px; }
-  @media (prefers-reduced-motion: no-preference) {
-    #letter.open { animation: rise .7s ease-out; }
-    @keyframes rise { from { opacity: 0; transform: translateY(40px); } }
-  }
-  @media (max-width: 760px) {
-    body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-    .scene { padding: 16px; gap: 6px; }
-    .scene svg { height: 30vh; width: auto; }
-    main { border-left: 0; border-top: 8px solid #9e2a2b; padding: 26px 22px; place-items: start center; }
+  html { background: #1a1020; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: flex-end;
+    align-items: center; padding: 45vh 16px 20px; color: #3d1218; font: 24px/1.15 VT, 'Courier New', monospace; }
+  #scene { position: fixed; inset: 0 auto auto 0; image-rendering: pixelated; touch-action: pan-y; cursor: grab; }
+  #scene:active { cursor: grabbing; }
+  main { position: relative; width: min(760px, 100%); background: #f6dca0; padding: 20px 26px 22px;
+    border: 4px solid #3d1218; box-shadow: inset 0 0 0 4px #fff3b0, inset 0 0 0 8px #b07845, 0 8px 0 #1a1020; }
+  h1 { font-family: Pixelify, 'Courier New', monospace; margin: 0 0 12px; font-size: 28px; font-weight: 400; line-height: 1.2; min-height: 2.4em; overflow-wrap: anywhere; }
+  .top { display: flex; justify-content: space-between; gap: 16px; margin: 0 0 8px; color: #74181a; }
+  .row { display: flex; gap: 12px; }
+  input { flex: 1; min-width: 0; padding: 9px 12px; font: inherit; color: inherit; background: #fffbe3; border: 4px solid #70432a; border-radius: 0; }
+  input[aria-invalid] { border-color: #c4453a; }
+  :focus-visible { outline: 4px solid #a85a18; outline-offset: 0; }
+  #letter:focus { outline: none; }
+  .notes { min-height: 27px; margin: 10px 0 0; }
+  #status { color: #9e2a2b; }
+  #status:not(:empty) + #hint::before { content: ' '; }
+  button { padding: 8px 18px; font: inherit; cursor: pointer; border: 4px solid #3d1218; border-radius: 0; background: #9e2a2b; color: #fffbe3;
+    box-shadow: inset -4px -4px 0 #74181a; }
+  button:active { box-shadow: inset 4px 4px 0 #74181a; }
+  button.quiet { background: #e6bd7e; color: #3d1218; box-shadow: inset -4px -4px 0 #cf9a5c; }
+  button.quiet:active { box-shadow: inset 4px 4px 0 #cf9a5c; }
+  button:disabled { cursor: default; }
+  #letter h1 { min-height: 0; font-size: 36px; color: #9e2a2b; }
+  #letter dl { display: flex; flex-wrap: wrap; gap: 8px 44px; margin: 0 0 12px; }
+  #letter dt { color: #70432a; }
+  #letter dd { margin: 0; font-size: 30px; }
+  #letter p { white-space: pre-line; margin: 0 0 14px; }
+  @media (max-width: 600px) {
+    body { padding: 38vh 8px 12px; }
+    main { padding: 16px 18px; }
+    h1 { font-size: 22px; min-height: 3.6em; margin-bottom: 8px; }
+    .row { flex-wrap: wrap; }
+    input { flex-basis: 100%; }
+    .row button { flex: 1; }
+    .notes { min-height: 54px; font-size: 22px; }
   }
 </style>
 </head>
 <body>
-<div class="scene">
-  <svg viewBox="0 0 300 370" aria-hidden="true">
-    <rect x="132" y="310" width="36" height="46" fill="#540b0e"/>
-    <path d="M150 40 215 135H185L245 225H205L275 318H25L95 225H55L115 135H85Z" fill="#fff3b0" opacity=".2"/>
-    <path d="M150 40 215 135H185L245 225H205L275 318H25L95 225H55L115 135H85Z" fill="none" stroke="#fff3b0" stroke-width="3" stroke-linejoin="round"/>
-    <path id="star" d="M150 8l8 18 20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2z"/>
-    <g id="balls"></g>
-  </svg>
-  <p class="count" id="count"></p>
-</div>
+<canvas id="scene" aria-hidden="true"></canvas>
 <main>
   <form id="quiz" autocomplete="off">
-    <p class="step" id="step"></p>
+    <p class="top"><span id="step"></span><span id="count"></span></p>
     <h1><label for="answer" id="question"></label></h1>
-    <input id="answer" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="hint status">
-    <p class="hint" id="hint"></p>
-    <p class="status" id="status" role="status"></p>
-    <div class="row"><button id="go">Answer</button><button type="button" class="quiet" id="skip">Skip for now</button></div>
+    <div class="row">
+      <input id="answer" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="hint status">
+      <button id="go">Answer</button><button type="button" class="quiet" id="skip">Skip</button>
+    </div>
+    <p class="notes"><span id="status" role="status"></span><span id="hint"></span></p>
   </form>
   <section id="letter" tabindex="-1" hidden>
     <h1 id="title"></h1>
-    <dl><dt>Where</dt><dd id="where"></dd><dt>When</dt><dd id="when"></dd></dl>
+    <dl><div><dt>Where</dt><dd id="where"></dd></div><div><dt>When</dt><dd id="when"></dd></div></dl>
     <p id="message"></p>
     <button type="button" class="quiet" id="more">Answer the rest</button>
   </section>
 </main>
+<script>
+/*SCENE*/
+</script>
 <script>
 const D = /*DATA*/null;
 /*NORMALIZE*/
@@ -94,21 +91,14 @@ const total = D.questions.length;
 const done = () => Object.keys(solved).length;
 let at = 0;
 
-const spots = [[150, 112], [122, 178], [178, 186], [92, 270], [150, 246], [208, 270], [150, 296]];
-const colours = ['#e09f3e', '#9e2a2b', '#fff3b0'];
-D.questions.forEach((_, i) => {
-  const [x, y] = spots[i] || [50 + ((i - 7) * 40) % 200, 308];
-  const ball = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-  ball.setAttribute('cx', x); ball.setAttribute('cy', y); ball.setAttribute('r', 12);
-  ball.setAttribute('class', 'ball'); ball.style.setProperty('--c', colours[i % 3]);
-  $('balls').append(ball);
-});
-
 function paint() {
-  [...$('balls').children].forEach((b, i) => b.classList.toggle('on', i in solved));
-  $('star').classList.toggle('on', done() >= D.needed);
+  Scene.light(D.questions.map((_, i) => i in solved));
   const left = D.needed - done();
-  $('count').textContent = left > 0 ? `${left} more to open your surprise` : `${done()} of ${total} answered`;
+  $('count').textContent = left > 0 ? `${left} to go` : `${done()} of ${total} answered`;
+}
+function fit() {
+  const h = innerHeight;
+  Scene.resize(document.documentElement.clientWidth, h, Math.max(h * 0.42, h - document.querySelector('main').offsetHeight - 24));
 }
 function next(from) {
   for (let k = 0; k < total; k++) { const i = (from + k) % total; if (!(i in solved)) return i; }
@@ -159,7 +149,7 @@ $('quiz').addEventListener('submit', async (e) => {
     }
     solved[at] = secret; save(); paint();
     if (done() === D.needed || done() === total) await openLetter();
-    else { show(next(at), 'Correct! Here is the next one.'); $('answer').focus(); }
+    else { show(next(at), 'Yes! More lights on the tree.'); $('answer').focus(); }
   } catch (err) {
     console.error(err);
     $('status').textContent = 'Something went wrong. Reload the page and try again.';
@@ -168,6 +158,8 @@ $('quiz').addEventListener('submit', async (e) => {
 $('skip').addEventListener('click', () => { show(next(at + 1)); $('answer').focus(); });
 $('more').addEventListener('click', () => { show(next(0)); $('answer').focus(); });
 paint();
+new ResizeObserver(fit).observe(document.querySelector('main'));
+addEventListener('resize', fit);
 if (done() >= D.needed) openLetter(); else show(next(0));
 </script>
 </body>
