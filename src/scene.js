@@ -14,7 +14,7 @@ const Scene = (() => {
   const PAL = ('0d0a14 1a1020 2a121c 3d1218 540b0e 74181a 9e2a2b c4453a e0705a ' +
     '24140f 3a2016 543020 70432a 8f5a35 b07845 cf9a5c e6bd7e f6dca0 fff3b0 fffbe3 ' +
     '7a3a12 a85a18 e09f3e f5c04a ffe07a 0b1a18 10291f 194028 275833 3b7440 5c9450 8fb868 ' +
-    '10182c 1a2a48 2b4568 335c67 5a8a94 a5c8cc e4eef0 4a4048 7a6c70 b0a098').split(' ')
+    '10182c 1a2a48 2b4568 335c67 5a8a94 a5c8cc e4eef0 4a4048 7a6c70 b0a098 201e26 302e38 5c5862').split(' ')
     .map((h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)));
   const LUT = new Uint32Array(32768);
   for (let i = 0; i < 32768; i++) {
@@ -76,12 +76,12 @@ const Scene = (() => {
 
   // ---- room ----
   const presents = [
-    { x: -0.78, z: -0.72, w: 0.27, h: 0.34, d: 0.22, a: 0.35, c: [158, 42, 43], r: [255, 236, 170] },
+    { x: 0.0, z: -0.56, w: 0.27, h: 0.34, d: 0.22, a: 0.35, c: [158, 42, 43], r: [255, 236, 170] },
     { x: -0.3, z: -1.0, w: 0.2, h: 0.2, d: 0.2, a: -0.3, c: [70, 125, 130], r: [224, 159, 62] },
     { x: 0.3, z: -0.86, w: 0.27, h: 0.17, d: 0.2, a: -0.2, c: [236, 205, 130], r: [158, 42, 43] },
   ].map((p) => ({ ...p, cos: Math.cos(p.a), sin: Math.sin(p.a) }));
   // The dog, sitting up and looking at you. Ellipsoids: x, y, z, then radii, then part.
-  const DOG = [-1.5, -0.75], DS = 1.12;
+  const DOG = [0.98, -0.95], DS = 1.12;
   const dog = [[0, 0.34, 0.04, 0.19, 0.3, 0.17, 'coat'], [0, 0.43, -0.06, 0.155, 0.2, 0.13, 'coat'], [0, 0.6, -0.03, 0.11, 0.13, 0.11, 'coat'],
     [0, 0.77, -0.08, 0.125, 0.12, 0.12, 'head'], [0, 0.705, -0.19, 0.072, 0.062, 0.09, 'muzzle'], [0, 0.735, -0.272, 0.028, 0.02, 0.02, 'nose'],
     [0, 0.0, 0, 0.42, 0.07, 0.33, 'cushion']];
@@ -105,7 +105,60 @@ const Scene = (() => {
     }
     return COAT;
   }
-  const HX = 2.15; // centre of the hearth
+  // The couch, her, and the tan dog getting a belly rub. Everything is in the
+  // couch's own space: seat top at y = 0.49, front towards -z.
+  const COUCH = [-1.72, -0.5], CA = 0.2;
+  const SKIN = [255, 184, 122], HAIR = [74, 42, 32], SHIRT = [122, 86, 84], PANTS = [122, 126, 134];
+  const TAN = [214, 136, 66], CREAM = [246, 208, 156], LEATHER = [58, 55, 64];
+  const couch = [ // centre, half size
+    [0, 0.2, -0.03, 0.95, 0.16, 0.4], [-0.4, 0.42, -0.1, 0.385, 0.07, 0.38], [0.4, 0.42, -0.1, 0.385, 0.07, 0.38],
+    [0, 0.6, 0.33, 0.95, 0.36, 0.1], [-0.4, 0.74, 0.2, 0.37, 0.24, 0.07], [0.4, 0.74, 0.2, 0.37, 0.24, 0.07],
+    [-0.92, 0.36, -0.05, 0.1, 0.32, 0.43], [0.92, 0.36, -0.05, 0.1, 0.32, 0.43],
+  ];
+  const E = (x, y, z, a, b, d, c) => ({ e: [x, y, z, a, b, d], c });
+  const C = (a, b, r, c) => ({ a, b, r, c });
+  const face = (x, y, z) => {
+    const u = (x + 0.45) / 0.15, v = (y - 1.31) / 0.175, m = Math.abs(u);
+    if (v > 0.64 - 0.5 * u * u || z > 0.03) return HAIR;
+    if (Math.abs(m - 0.42) < 0.17 && Math.abs(v - 0.4) < 0.05) return [140, 86, 62];
+    if (Math.abs(m - 0.4) < 0.1 && Math.abs(v - 0.09) < 0.11) return [44, 24, 24];
+    if (m < 0.29 && Math.abs(v + 0.4) < 0.06) return [255, 250, 236];
+    if (m < 0.36 - 0.6 * Math.max(0, -0.46 - v) && v < -0.33 && v > -0.6) return [196, 70, 70];
+    if (Math.abs(m - 0.62) < 0.14 && Math.abs(v + 0.16) < 0.09) return [240, 156, 122];
+    return SKIN;
+  };
+  const shirt = (x, y, z) => {
+    const u = x + 0.47;
+    if (z < 0 && y > 0.76 && y < 0.92 && Math.abs(u) < 0.115) {
+      const k = ((u + 0.115) % 0.06) / 0.06;
+      if (y > 0.885 || Math.abs(k - (y - 0.76) * 3) < 0.34) return [222, 190, 150];
+    }
+    return SHIRT;
+  };
+  const belly = (x, y) => (y > 0.665 ? CREAM : TAN);
+  const people = [
+    // Her
+    E(-0.45, 1.35, 0.05, 0.172, 0.18, 0.14, HAIR), E(-0.45, 1.31, 0, 0.138, 0.168, 0.14, face),
+    C([-0.59, 1.36, 0.0], [-0.625, 1.12, 0.0], 0.044, HAIR), C([-0.625, 1.12, 0.0], [-0.6, 0.9, -0.09], 0.05, HAIR),
+    C([-0.31, 1.36, 0.0], [-0.275, 1.12, 0.0], 0.044, HAIR), C([-0.275, 1.12, 0.0], [-0.31, 0.9, -0.09], 0.05, HAIR),
+    E(-0.575, 1.215, -0.06, 0.018, 0.024, 0.02, [245, 192, 74]), E(-0.325, 1.215, -0.06, 0.018, 0.024, 0.02, [245, 192, 74]),
+    C([-0.46, 1.02, 0.03], [-0.45, 1.17, 0.02], 0.045, SKIN),
+    C([-0.5, 0.62, 0.02], [-0.47, 0.9, 0.03], 0.14, shirt), E(-0.47, 0.96, 0.03, 0.2, 0.09, 0.12, SHIRT),
+    C([-0.66, 0.96, 0.02], [-0.76, 0.8, -0.04], 0.07, SHIRT), C([-0.76, 0.78, -0.05], [-0.68, 0.78, -0.3], 0.043, SKIN),
+    C([-0.28, 0.96, 0.02], [-0.12, 0.88, -0.05], 0.07, SHIRT), C([-0.1, 0.87, -0.06], [0.2, 0.755, -0.2], 0.042, SKIN), E(0.24, 0.745, -0.21, 0.06, 0.04, 0.05, SKIN),
+    C([-0.6, 0.6, -0.05], [-0.7, 0.8, -0.32], 0.1, PANTS), C([-0.7, 0.8, -0.32], [-0.68, 0.58, -0.42], 0.085, PANTS), E(-0.68, 0.53, -0.47, 0.06, 0.045, 0.09, [250, 236, 210]),
+    C([-0.42, 0.59, -0.05], [-0.42, 0.57, -0.45], 0.1, PANTS), C([-0.42, 0.57, -0.47], [-0.42, 0.16, -0.52], 0.085, PANTS), E(-0.42, 0.06, -0.58, 0.065, 0.05, 0.11, [250, 236, 210]),
+    // Tan dog
+    C([0.04, 0.6, -0.14], [0.5, 0.61, -0.12], 0.13, belly),
+    E(-0.13, 0.6, -0.3, 0.115, 0.1, 0.1, TAN), E(-0.05, 0.565, -0.39, 0.068, 0.055, 0.06, [92, 60, 52]), E(0.0, 0.57, -0.44, 0.026, 0.024, 0.024, [30, 18, 22]),
+    E(-0.15, 0.635, -0.39, 0.02, 0.02, 0.02, [36, 20, 20]), E(-0.23, 0.7, -0.29, 0.04, 0.085, 0.03, [150, 84, 48]),
+    C([0.06, 0.66, -0.2], [0.0, 0.82, -0.24], 0.042, TAN), C([0.0, 0.82, -0.24], [-0.07, 0.79, -0.3], 0.036, CREAM),
+    C([0.08, 0.55, -0.27], [0.2, 0.53, -0.38], 0.042, CREAM),
+    C([0.52, 0.62, -0.12], [0.6, 0.82, -0.12], 0.075, CREAM), C([0.6, 0.84, -0.12], [0.67, 1.04, -0.13], 0.038, TAN), E(0.675, 1.08, -0.13, 0.042, 0.05, 0.04, [80, 48, 40]),
+    C([0.55, 0.57, -0.22], [0.38, 0.53, -0.38], 0.048, TAN), E(0.35, 0.53, -0.4, 0.045, 0.035, 0.04, [80, 48, 40]),
+    C([0.64, 0.56, -0.22], [0.7, 0.5, -0.46], 0.04, [184, 100, 48]), C([0.7, 0.5, -0.48], [0.66, 0.24, -0.53], 0.055, [184, 100, 48]),
+  ];
+  const HX = 2.4; // centre of the hearth
 
   function wall(x, y) {
     const wx = x + 2.1, wy = y - 1.85;
@@ -223,6 +276,49 @@ const Scene = (() => {
         }
       }
     }
+    if (dx < -0.12 && dx > -0.76 && dy < 0.14) {
+      const cos = Math.cos(CA), sin = Math.sin(CA);
+      for (const [x, yy, z, w, h, d] of couch) {
+        const before = t;
+        box(COUCH[0] + x * cos - z * sin, yy, COUCH[1] + x * sin + z * cos, w, h, d, cos, -sin, (q, ax) => {
+          const edge = ax === 1 || q[1] > h - 0.025, seam = ax === 2 && Math.abs(Math.abs(q[0]) - w) < 0.018;
+          return LEATHER.map((v) => v * (seam ? 0.45 : edge ? 1.6 : 1));
+        });
+        if (t < before) soft = 0.75;
+      }
+      const wx = -COUCH[0], wz = -DIST - COUCH[1];
+      const o = [wx * cos + wz * sin, EYE, wz * cos - wx * sin], q = [dx * cos + sin, dy, cos - dx * sin];
+      const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2], sub = (u, v) => [u[0] - v[0], u[1] - v[1], u[2] - v[2]];
+      const qq = dot(q, q);
+      const hit = (tc, m, paint) => {
+        if (!(tc > 0 && tc < t)) return;
+        const l = Math.hypot(...m), k = m.map((v) => v / l);
+        t = tc; kind = 0; soft = 0.36; n = [k[0] * cos - k[2] * sin, k[1], k[0] * sin + k[2] * cos];
+        c = typeof paint === 'function' ? paint(o[0] + q[0] * tc, o[1] + q[1] * tc, o[2] + q[2] * tc) : paint;
+        if (-k[2] < 0.32) c = c.map((v) => v * 0.6);
+      };
+      for (const g of people) {
+        if (g.e) {
+          const [x, yy, z, a, b, d] = g.e, u = [(o[0] - x) / a, (o[1] - yy) / b, (o[2] - z) / d], v = [q[0] / a, q[1] / b, q[2] / d];
+          const A = dot(v, v), B = dot(u, v), D = B * B - A * (dot(u, u) - 1);
+          if (D < 0) continue;
+          const tc = (-B - Math.sqrt(D)) / A;
+          hit(tc, [(u[0] + v[0] * tc) / a, (u[1] + v[1] * tc) / b, (u[2] + v[2] * tc) / d], g.c);
+        } else {
+          const ba = sub(g.b, g.a), oa = sub(o, g.a), bb = dot(ba, ba), bq = dot(ba, q), bo = dot(ba, oa);
+          const A = bb * qq - bq * bq, B = bb * dot(q, oa) - bo * bq, D = B * B - A * (bb * dot(oa, oa) - bo * bo - g.r * g.r * bb);
+          if (D < 0) continue;
+          let tc = (-B - Math.sqrt(D)) / A, at = (bo + tc * bq) / bb;
+          if (at < 0 || at > 1) {
+            at = at < 0 ? 0 : 1;
+            const oc = sub(o, at ? g.b : g.a), b2 = dot(q, oc), d2 = b2 * b2 - qq * (dot(oc, oc) - g.r * g.r);
+            if (d2 < 0) continue;
+            tc = (-b2 - Math.sqrt(d2)) / qq;
+          }
+          hit(tc, [0, 1, 2].map((i) => o[i] + q[i] * tc - g.a[i] - ba[i] * at), g.c);
+        }
+      }
+    }
     // Turned to face the camera.
     const dl = Math.hypot(DOG[0], DIST + DOG[1]), fx = -DOG[0] / dl, fz = (DIST + DOG[1]) / dl;
     const rx = dx * fz + fx, rz = fz - dx * fx;
@@ -255,8 +351,8 @@ const Scene = (() => {
     W = canvas.width = Math.ceil(cssW / s); H = canvas.height = Math.ceil(cssH / s);
     canvas.style.width = W * s + 'px'; canvas.style.height = H * s + 'px';
     const hs = sceneH / s;
-    f = Math.min(hs * DIST / 3.75, W / 0.95); // wide enough to keep the dog in view
-    cx = W / 2; cy = Math.min(hs - (EYE + 0.55) * f / DIST, hs * 0.62);
+    f = Math.min(hs * DIST / 3.75, W / 1.1); // wide enough for the couch and the fire
+    cx = W / 2 + f * 0.075; cy = Math.min(hs - (EYE + 0.55) * f / DIST, hs * 0.62);
     img = ctx.createImageData(W, H); px = new Uint32Array(img.data.buffer);
     const N = W * H;
     alb = new Float32Array(N * 3); light = new Float32Array(N * 3); uv = new Float32Array(N * 2);
