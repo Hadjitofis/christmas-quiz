@@ -21,6 +21,11 @@ async function seal(key, data) {
   return b64(Buffer.concat([iv, Buffer.from(await c.subtle.encrypt({ name: 'AES-GCM', iv }, key, data))]));
 }
 
+async function stretch(answer, salt) {
+  const base = await c.subtle.importKey('raw', enc.encode(answer), 'PBKDF2', false, ['deriveBits']);
+  return aes(await c.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: ITER }, base, 256));
+}
+
 const secrets = [];
 const questions = [];
 for (const { q, hint, answers } of quiz.questions) {
@@ -29,9 +34,7 @@ for (const { q, hint, answers } of quiz.questions) {
   const boxes = [];
   for (const a of new Set(answers.map(normalize))) {
     if (!a) throw new Error(`Empty answer for: ${q}`);
-    const base = await c.subtle.importKey('raw', enc.encode(a), 'PBKDF2', false, ['deriveBits']);
-    const bits = await c.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: ITER }, base, 256);
-    boxes.push(await seal(await aes(bits), secret));
+    boxes.push(await seal(await stretch(a, salt), secret));
   }
   secrets.push(secret);
   questions.push({ q, hint, salt: b64(salt), boxes });
@@ -49,7 +52,11 @@ for (const set of sets(quiz.needed)) {
 }
 const letter = await seal(await aes(master), enc.encode(JSON.stringify(quiz.invitation)));
 
-const data = { id: b64(rand(6)), iter: ITER, needed: quiz.needed, questions, locks, letter };
+// Optional: typing `shortcut` as the first answer opens the invitation directly.
+const shortcut = quiz.shortcut
+  ? await seal(await stretch(normalize(quiz.shortcut), Buffer.from(questions[0].salt, 'base64')), master) : null;
+
+const data = { id: b64(rand(6)), iter: ITER, needed: quiz.needed, questions, locks, letter, shortcut };
 const src = (f) => new URL('src/' + f, import.meta.url);
 const font = (name) => 'data:font/woff2;base64,' + b64(readFileSync(src(`fonts/${name}-latin-400-normal.woff2`)));
 const html = readFileSync(new URL('src/page.html', import.meta.url), 'utf8')
